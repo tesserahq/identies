@@ -21,7 +21,7 @@ packages = [
 
 [tool.poetry.dependencies]
 python = ">=3.11,<3.15"
-fastapi = "^0.168.3"
+fastapi = "^0.168.4"
 python-dotenv = "^1.0.0"
 faker = "40.83.0"
 sqlalchemy = "^2.1.10"
