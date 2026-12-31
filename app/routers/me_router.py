@@ -3,7 +3,7 @@ from fastapi_pagination import Page
 from fastapi_pagination.ext.sqlalchemy import paginate
 from typing import Optional
 from app.routers.utils.dependencies import get_current_user
-from app.schemas.user import User, UserUpdate, UserResponse
+from app.schemas.user import ProfileUpdate, User, UserUpdate, UserResponse
 from app.schemas.api_key import (
     ApiKeyCreate,
     ApiKeyCreateRequest,
@@ -40,7 +40,7 @@ def get_me(
 @router.put("/me", response_model=UserResponse, operation_id="update_me")
 def update_me(
     request: Request,
-    user_update: UserUpdate,
+    profile: ProfileUpdate,
     db: DbSession,
     current_user=Depends(get_current_user),
 ):
@@ -48,7 +48,8 @@ def update_me(
     Update information for the currently authenticated user.
 
     Allows the authenticated user to update their profile information.
-    Only the fields provided in the request will be updated.
+    Only the fields provided in the request will be updated. Email, provider and
+    verification come from the identity provider: they are ignored here.
     Service accounts cannot be updated through this endpoint.
 
     A new `avatar_asset_id` must be a shareable image in the user's own Vaulta space
@@ -60,11 +61,12 @@ def update_me(
         raise ServiceAccountError("Service accounts cannot be updated")
 
     # Clients may send the whole profile back, so an unchanged photo isn't checked again.
-    photo = user_update.avatar_asset_id
+    photo = profile.avatar_asset_id
     if photo and photo != current_user.avatar_asset_id:
-        user_update.avatar_asset_id = check_own_photo(
+        profile.avatar_asset_id = check_own_photo(
             photo, current_user.id, request.headers
         )
+    user_update = UserUpdate(**profile.model_dump(exclude_unset=True))
 
     # Update the user using the command
     update_user_command = UpdateUserCommand(db)

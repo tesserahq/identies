@@ -94,6 +94,30 @@ class UserUpdate(BaseModel):
     """Updated theme preference. Can be 'system', 'dark', or 'light'."""
 
 
+class ProfileUpdate(BaseModel):
+    """What a person may change about themselves (`PUT /me`).
+
+    Other fields are ignored, so a client may send a whole profile back. Email, provider
+    and verification come from the identity provider: other services decide access by
+    email, so they must never be added here.
+    """
+
+    avatar_asset_id: Optional[str] = None
+    """Updated avatar asset ID."""
+
+    first_name: Optional[str] = None
+    """Updated first name."""
+
+    last_name: Optional[str] = None
+    """Updated last name."""
+
+    preferred_name: Optional[str] = None
+    """Updated preferred display name."""
+
+    theme_preference: Optional[str] = None
+    """Updated theme preference. Can be 'system', 'dark', or 'light'."""
+
+
 class UserOffboardingScheduleRequest(BaseModel):
     """Schema for scheduling a user's offboarding."""
 
