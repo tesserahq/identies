@@ -16,6 +16,7 @@ from app.exceptions.service_account_error import ServiceAccountError
 from app.commands.users.update_user_command import UpdateUserCommand
 from app.commands.api_keys.create_api_key_command import CreateApiKeyCommand
 from app.auth.rbac import build_rbac_dependencies
+from app.utils.profile_photo import check_own_photo
 
 router = APIRouter(tags=["Me"])
 
@@ -38,6 +39,7 @@ def get_me(
 
 @router.put("/me", response_model=UserResponse, operation_id="update_me")
 def update_me(
+    request: Request,
     user_update: UserUpdate,
     db: DbSession,
     current_user=Depends(get_current_user),
@@ -48,11 +50,21 @@ def update_me(
     Allows the authenticated user to update their profile information.
     Only the fields provided in the request will be updated.
     Service accounts cannot be updated through this endpoint.
+
+    A new `avatar_asset_id` must be a shareable image in the user's own Vaulta space
+    (`project_id` = their user ID): anything else is a 400.
     """
 
     # Check if the user is a service account
     if current_user.service_account:
         raise ServiceAccountError("Service accounts cannot be updated")
+
+    # Clients may send the whole profile back, so an unchanged photo isn't checked again.
+    photo = user_update.avatar_asset_id
+    if photo and photo != current_user.avatar_asset_id:
+        user_update.avatar_asset_id = check_own_photo(
+            photo, current_user.id, request.headers
+        )
 
     # Update the user using the command
     update_user_command = UpdateUserCommand(db)

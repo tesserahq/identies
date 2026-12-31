@@ -112,7 +112,9 @@ poetry run python -m tests.docs.route_inventory --write
 
 `GET /users` lists **humans only** (service accounts and agents are excluded); `GET /users/{id}` and
 `GET /internal/users/{id}` return any active user. `PUT /me` updates the caller's own profile
-and is refused (`403`) for service accounts and agents. Every user response includes `kind`.
+and is refused (`403`) for service accounts and agents. A new `avatar_asset_id` must be a shareable
+image in the caller's own Vaulta space (the project whose ID is their user ID); anything else is
+`400`, and `503` means Vaulta couldn't be asked. Every user response includes `kind`.
 `GET /internal/users/{id}` is [service only](authentication.md#the-service-only-gate).
 
 ### Service accounts
