@@ -279,13 +279,38 @@ def test_cancel_offboarding_not_scheduled_returns_404(client, setup_user):
     assert response.status_code == 404
 
 
+def test_a_person_cannot_change_who_they_are(client, db, setup_user):
+    """Other services decide access by email, so PUT /me must not change it."""
+    setup_user.verified = False
+    db.commit()
+    before = (setup_user.email, setup_user.provider, setup_user.external_id)
+
+    response = client.put(
+        "/me",
+        json={
+            "first_name": "Updated",
+            "email": "someone.else@example.com",
+            "provider": "other",
+            "external_id": "other",
+            "verified": True,
+            "verified_at": "2026-01-01T00:00:00Z",
+        },
+    )
+
+    assert response.status_code == 200
+    db.refresh(setup_user)
+    assert setup_user.first_name == "Updated"
+    assert (setup_user.email, setup_user.provider, setup_user.external_id) == before
+    assert setup_user.verified is False
+    assert setup_user.verified_at is None
+
+
 def test_update_user_success(client, setup_user):
     """Test that the PUT /userinfo endpoint successfully updates user information."""
     # Prepare update data
     update_data = {
         "first_name": "Updated First",
         "last_name": "Updated Last",
-        "email": "updated@example.com",
         "theme_preference": "dark",
         "preferred_name": "Preferred Display Name",
     }
@@ -296,7 +321,6 @@ def test_update_user_success(client, setup_user):
     user_data = response.json()
     assert user_data["first_name"] == "Updated First"
     assert user_data["last_name"] == "Updated Last"
-    assert user_data["email"] == "updated@example.com"
     assert user_data["theme_preference"] == "dark"
     assert user_data["preferred_name"] == "Preferred Display Name"
     # Verify the user was actually updated by fetching again
@@ -305,7 +329,6 @@ def test_update_user_success(client, setup_user):
     updated_user_data = get_response.json()
     assert updated_user_data["first_name"] == "Updated First"
     assert updated_user_data["last_name"] == "Updated Last"
-    assert updated_user_data["email"] == "updated@example.com"
     assert updated_user_data["theme_preference"] == "dark"
     assert updated_user_data["preferred_name"] == "Preferred Display Name"
 

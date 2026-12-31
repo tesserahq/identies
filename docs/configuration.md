@@ -84,7 +84,7 @@ See [Agents](agents.md).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VAULTA_API_URL` | `http://localhost:8000` | Vaulta, used to sign avatar URLs in user responses |
+| `VAULTA_API_URL` | `http://localhost:8000` | Vaulta, used to sign avatar URLs in user responses and to check who owns a new profile photo |
 | `VAULTA_CLIENT_ID` | empty | Vaulta credentials for signing avatar URLs |
 | `VAULTA_CLIENT_SECRET` | empty | Vaulta credentials for signing avatar URLs |
 
