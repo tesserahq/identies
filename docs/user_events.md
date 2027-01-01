@@ -13,7 +13,7 @@ their copy up to date by consuming the events below.
 | Event type | Published when |
 |---|---|
 | `user.created` | A user is onboarded (Auth0 login), or a service account or [agent](agents.md) is created |
-| `user.updated` | A user's profile changes (`PUT /me`) or a service account is updated |
+| `user.updated` | A user's profile changes (`PUT /me`), their email becomes verified (`GET /userinfo`), or a service account is updated |
 | `user.deleted` | A user is removed (currently: service-account deletion) |
 
 The event type is namespaced by `tessera_sdk` `event_type()`, so the NATS subject and

@@ -109,6 +109,10 @@ class UserHandler:
             identity = payload["identies"][0]
             provider = identity.get("provider")
 
+        # Trust the identity provider's answer: not every provider confirms that
+        # the person owns the email address it passes along.
+        verified = userinfo.get("email_verified") is True
+
         # Onboard the user locally
         with session_scope() as db:
             onboard_command = OnboardUserCommand(db)
@@ -120,8 +124,8 @@ class UserHandler:
                     last_name=last_name,
                     avatar_url=avatar_url,
                     provider=provider,
-                    verified=True,
-                    verified_at=datetime.now(),
+                    verified=verified,
+                    verified_at=datetime.now() if verified else None,
                 )
             )
             return User.model_validate(user)
