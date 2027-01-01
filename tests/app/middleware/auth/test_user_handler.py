@@ -1,4 +1,5 @@
 import contextlib
+from unittest.mock import MagicMock
 
 import pytest
 import requests
@@ -63,6 +64,32 @@ def test_handle_user_onboarding_invite_only_rejection_single_word_name(user_hand
     detail = exc_info.value.detail
     assert detail["first_name"] == "Cher"
     assert "last_name" not in detail
+
+
+@pytest.mark.parametrize(
+    ("claim", "verified"),
+    [
+        ({"email_verified": True}, True),
+        ({"email_verified": False}, False),
+        ({"email_verified": None}, False),
+        ({}, False),
+    ],
+)
+def test_handle_user_onboarding_keeps_the_providers_email_verification(
+    user_handler, monkeypatch, claim, verified
+):
+    """A new user is verified only when the identity provider says so."""
+    user_handler.config.invite_only_access = False
+    monkeypatch.setattr(
+        "app.commands.users.onboard_user_command.NatsEventPublisher", MagicMock()
+    )
+    userinfo = {"email": "jane.doe@example.com", "name": "Jane Doe", **claim}
+
+    user = user_handler.handle_user_onboarding({"sub": "provider|jane"}, userinfo)
+
+    assert user.email == "jane.doe@example.com"
+    assert user.verified is verified
+    assert (user.verified_at is not None) is verified
 
 
 class _FakeResponse:
